@@ -237,9 +237,8 @@ switch:
     icon: "mdi:air-filter"
     restore_mode: RESTORE_DEFAULT_ON
     optimistic: true
-    turn_on_action:
-      - script.execute: sps30_apply_operating_mode
-    turn_off_action:
+    # on_state runs after the new state is published, so the script sees it.
+    on_state:
       - script.execute: sps30_apply_operating_mode
 
   - platform: template
@@ -249,9 +248,8 @@ switch:
     entity_category: config
     restore_mode: RESTORE_DEFAULT_OFF
     optimistic: true
-    turn_on_action:
-      - script.execute: sps30_evaluate_quiet_hours
-    turn_off_action:
+    # on_state runs after the new state is published, so the script sees it.
+    on_state:
       - script.execute: sps30_evaluate_quiet_hours
 
 binary_sensor:

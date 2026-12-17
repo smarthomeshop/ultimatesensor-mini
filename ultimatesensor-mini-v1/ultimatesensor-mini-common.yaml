@@ -50,8 +50,19 @@ esphome:
   name: ${device_name}
   friendly_name: ${friendly_name}
   name_add_mac_suffix: true
-  min_version: 2026.10.0
+  min_version: 2026.12.0
   on_boot:
+    # Hand the SCD41 its calibration settings from Home Assistant. The switch
+    # and numbers have restored their values by now (setup priority 800), and
+    # the scd4x component sends its settings about 1.5 s after its own setup.
+    - priority: 700
+      then:
+        - lambda: |-
+            id(co2_asc_applied) = id(co2_asc_switch).state;
+            id(co2_asc_target_applied) = (int) id(co2_asc_target).state;
+            id(my_scd41)->set_automatic_self_calibration(id(co2_asc_applied));
+            id(my_scd41)->set_automatic_self_calibration_target(id(co2_asc_target_applied));
+            id(co2_settings_applied) = true;
     - priority: 600
       then:
         - media_player.volume_set:
@@ -137,6 +148,20 @@ globals:
     type: bool
     restore_value: false
     initial_value: "false"
+  # The CO2 calibration settings the SCD41 received at boot. The sensor only
+  # takes them at boot, so changing one in Home Assistant restarts the device.
+  - id: co2_settings_applied
+    type: bool
+    restore_value: no
+    initial_value: "false"
+  - id: co2_asc_applied
+    type: bool
+    restore_value: no
+    initial_value: "true"
+  - id: co2_asc_target_applied
+    type: int
+    restore_value: no
+    initial_value: "400"
 
 status_led:
   pin: GPIO19
@@ -392,6 +417,46 @@ sensor:
 
 number:
   - platform: template
+    id: co2_calibration_reference
+    name: "CO2 Calibration Reference"
+    icon: mdi:molecule-co2
+    entity_category: config
+    unit_of_measurement: "ppm"
+    min_value: 400
+    max_value: 2000
+    step: 1
+    initial_value: 420
+    restore_value: true
+    optimistic: true
+    update_interval: never
+    mode: box
+
+  - platform: template
+    id: co2_asc_target
+    name: "CO2 ASC Target"
+    icon: mdi:molecule-co2
+    entity_category: config
+    unit_of_measurement: "ppm"
+    min_value: 400
+    max_value: 600
+    step: 1
+    initial_value: 400
+    restore_value: true
+    optimistic: true
+    update_interval: never
+    mode: box
+    on_value:
+      then:
+        - if:
+            condition:
+              lambda: return id(co2_settings_applied) && (int) x != id(co2_asc_target_applied);
+            then:
+              - logger.log: "CO2 ASC target changed, restarting to apply it"
+              # Let Home Assistant see the new state before the restart.
+              - delay: 1s
+              - lambda: App.safe_reboot();
+
+  - platform: template
     name: "Temperature Offset"
     id: scd41_temperature_offset
     restore_value: true
@@ -420,6 +485,24 @@ number:
     mode: box
 
 switch:
+  - platform: template
+    id: co2_asc_switch
+    name: "CO2 Automatic Self-Calibration"
+    icon: mdi:molecule-co2
+    entity_category: config
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+    on_state:
+      then:
+        - if:
+            condition:
+              lambda: return id(co2_settings_applied) && x != id(co2_asc_applied);
+            then:
+              - logger.log: "CO2 self-calibration changed, restarting to apply it"
+              # Let Home Assistant see the new state before the restart.
+              - delay: 1s
+              - lambda: App.safe_reboot();
+
   - platform: template
     id: boot_sound_switch
     name: "Boot Sound"
@@ -467,7 +550,8 @@ button:
     on_press:
       then:
         - scd4x.perform_forced_calibration:
-            value: 420
+            # Set the reference with the "CO2 Calibration Reference" number.
+            value: !lambda 'return (uint16_t) id(co2_calibration_reference).state;'
             id: my_scd41
 
 text_sensor:
