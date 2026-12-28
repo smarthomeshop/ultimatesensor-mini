@@ -8,6 +8,12 @@ This changelog starts on 2026-04-21. Earlier firmware versions existed before th
 
 - Add customer-facing firmware notes here before merging a PR.
 
+## [UltimateSensor Mini V2 1.21] - 2026-12-28
+
+- Keep manually selected light settings during the six-hour cloud refresh when the lighting configuration has not changed.
+- Preserve the CO2 alert cooldown when unrelated settings change. A higher alert level still triggers an immediate warning.
+
+
 ## [UltimateSensor Mini Beta V1 2.42-beta.112] - 2026-10-31
 
 
