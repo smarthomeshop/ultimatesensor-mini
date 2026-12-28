@@ -8,6 +8,10 @@ This changelog starts on 2026-04-21. Earlier firmware versions existed before th
 
 - Add customer-facing firmware notes here before merging a PR.
 
+## [UltimateSensor Mini V1 3.16] - 2026-12-28
+
+- Fix the blue flash on every successful sync in the Basic and Complete WiFi Cloud profiles. Syncing now leaves Front Light in its current state and avoids unnecessary light events in Home Assistant.
+
 ## [UltimateSensor Mini V2 1.21] - 2026-12-28
 
 - Keep manually selected light settings during the six-hour cloud refresh when the lighting configuration has not changed.
