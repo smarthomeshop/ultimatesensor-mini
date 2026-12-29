@@ -6,7 +6,15 @@ This changelog starts on 2026-04-21. Earlier firmware versions existed before th
 
 ## [Unreleased]
 
-- Mini V1 and V2 now use the updated ESPHome settings for VOC and NOx while keeping your existing sensor names and IDs.
+- Add customer-facing firmware notes here before merging a PR.
+
+## [UltimateSensor Mini V1 3.18] - 2026-12-29
+
+- Mini V1 now uses the updated ESPHome configuration for VOC and NOx. The existing Home Assistant sensor names, cloud data fields, measurement intervals and temperature and humidity compensation are unchanged.
+
+## [UltimateSensor Mini V2 1.23] - 2026-12-29
+
+- Mini V2 now uses the updated ESPHome configuration for VOC and NOx. The existing Home Assistant sensor names, cloud data fields, measurement intervals and temperature and humidity compensation are unchanged.
 
 ## [UltimateSensor Mini V1 3.17] - 2026-12-29
 

@@ -8,7 +8,7 @@ substitutions:
   mini_co2_button: co2-legacy-button.yaml
   project_name: "smarthomeshop.ultimatesensor_mini"
   project_main_version: "3"
-  project_version: "3.17"
+  project_version: "3.18"
   log_level: "INFO"
   wifi_fast_connect: "true"
   basic_manifest_url: ${update_manifest_url}
