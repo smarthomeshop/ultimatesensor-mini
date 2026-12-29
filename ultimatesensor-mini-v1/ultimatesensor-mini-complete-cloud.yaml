@@ -16,7 +16,9 @@ substitutions:
 
 packages:
   common: !include ultimatesensor-mini-common.yaml
+  calibration: !include co2.yaml
   sps30: !include sps30.yaml
+  pm_switches: !include sps30-switches.yaml
   cloud: !include cloud.yaml
   cloud_sps30_quiet: !include cloud-sps30-quiet-hours.yaml
   cloud_lighting: !include cloud-lighting.yaml

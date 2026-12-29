@@ -18,6 +18,7 @@ substitutions:
 
 packages:
   common: !include ultimatesensor-mini-common.yaml
+  calibration: !include co2.yaml
 
 dashboard_import:
   package_import_url: github://smarthomeshop/ultimatesensor-mini/ultimatesensor-mini-v1/ultimatesensor-mini-basic.yaml@main

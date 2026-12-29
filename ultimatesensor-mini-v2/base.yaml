@@ -4,13 +4,16 @@
 substitutions:
   # Production V2 releases cover the complete WiFi/Ethernet matrix and keep
   # the two radar buses isolated.
-  ultimatesensor_mini_software_version: "1.20"
+  ultimatesensor_mini_software_version: "1.22"
   log_level: "INFO"
   logger_baud_rate: "0"
   # Self-heating compensation, subtracted inside the SCD41 itself (the sensor
   # also re-compensates humidity for this internally). Per-device fine-tuning
   # is done with the "Temperature Offset" / "Humidity Offset" numbers in HA.
   scd41_temperature_offset: "10.2"
+
+packages:
+  calibration: !include ../common/mini-co2.yaml
 
 esphome:
   name: ${device_name}
@@ -104,7 +107,7 @@ sensor:
     entity_category: diagnostic
     update_interval: 60s
 
-  - platform: scd4x
+  - platform: mini_scd41
     id: scd41
     co2:
       id: scd41_co2
@@ -131,7 +134,6 @@ sensor:
       filters:
         - lambda: return x + id(scd41_humidity_correction).state;
     measurement_mode: low_power_periodic
-    automatic_self_calibration: true
     update_interval: 30s
     temperature_offset: ${scd41_temperature_offset}
 
@@ -146,13 +148,13 @@ sensor:
 
   - platform: sgp4x
     id: sgp41
-    voc:
+    voc_index:
       id: voc_index
       name: "VOC Index"
       web_server:
         sorting_group_id: sorting_group_air_quality
         sorting_weight: 4
-    nox:
+    nox_index:
       id: nox_index
       name: "NOx Index"
       web_server:
@@ -341,9 +343,7 @@ button:
     disabled_by_default: true
     on_press:
       then:
-        - scd4x.perform_forced_calibration:
-            id: scd41
-            value: 420
+        - lambda: id(scd41).request_calibration();
 
   - platform: ld2412
     ld2412_id: ld2412_radar

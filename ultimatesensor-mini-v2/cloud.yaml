@@ -645,17 +645,34 @@ script:
                       return false;
                     }
 
-                    id(cloud_led_enabled) = configuration["led_enabled"].as<bool>();
-                    id(cloud_motion_light_enabled) =
-                      configuration["motion_light_enabled"].as<bool>();
+                    // Compare validated settings before assigning them. A refresh, reconnect
+                    // or version bump alone must not restart lighting or the CO2 cooldown.
+                    const bool led_enabled = configuration["led_enabled"].as<bool>();
+                    const bool motion_enabled = configuration["motion_light_enabled"].as<bool>();
+                    const bool night_enabled = configuration["night_light_enabled"].as<bool>();
+                    const bool co2_enabled = configuration["co2_alert_enabled"].as<bool>();
+                    const bool led_changed = id(cloud_led_enabled) != led_enabled;
+                    const bool lighting_changed = led_changed
+                      || id(cloud_motion_light_enabled) != motion_enabled
+                      || id(cloud_motion_light_brightness) != motion_brightness
+                      || id(cloud_night_light_enabled) != night_enabled
+                      || id(cloud_night_light_brightness) != night_brightness
+                      || id(cloud_night_light_start_hour) != night_start
+                      || id(cloud_night_light_end_hour) != night_end;
+                    const bool co2_changed = led_changed
+                      || id(cloud_co2_alert_enabled) != co2_enabled
+                      || id(cloud_co2_warning_ppm) != co2_warning
+                      || id(cloud_co2_critical_ppm) != co2_critical
+                      || id(cloud_co2_alert_cooldown_minutes) != co2_cooldown;
+
+                    id(cloud_led_enabled) = led_enabled;
+                    id(cloud_motion_light_enabled) = motion_enabled;
                     id(cloud_motion_light_brightness) = motion_brightness;
-                    id(cloud_night_light_enabled) =
-                      configuration["night_light_enabled"].as<bool>();
+                    id(cloud_night_light_enabled) = night_enabled;
                     id(cloud_night_light_brightness) = night_brightness;
                     id(cloud_night_light_start_hour) = night_start;
                     id(cloud_night_light_end_hour) = night_end;
-                    id(cloud_co2_alert_enabled) =
-                      configuration["co2_alert_enabled"].as<bool>();
+                    id(cloud_co2_alert_enabled) = co2_enabled;
                     id(cloud_co2_warning_ppm) = co2_warning;
                     id(cloud_co2_critical_ppm) = co2_critical;
                     id(cloud_co2_alert_cooldown_minutes) = co2_cooldown;
@@ -670,9 +687,13 @@ script:
                     id(cloud_led_configuration_version) = version;
                     id(cloud_configuration_ack_applied) = true;
                     id(cloud_configuration_ack_error) = "";
-                    id(cloud_led_runtime_state) = -1;
-                    id(cloud_last_co2_alert_ms) = 0;
-                    id(cloud_last_co2_alert_severity) = 0;
+                    if (lighting_changed) {
+                      id(cloud_led_runtime_state) = -1;
+                    }
+                    if (co2_changed) {
+                      id(cloud_last_co2_alert_ms) = 0;
+                      id(cloud_last_co2_alert_severity) = 0;
+                    }
 
                     return true;
                   });

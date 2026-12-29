@@ -448,18 +448,6 @@ script:
 
               - if:
                   condition:
-                    lambda: "return id(cloud_last_sync_success);"
-                  then:
-                    - light.turn_on:
-                        id: rgb_front_led
-                        brightness: 50%
-                        red: 0%
-                        green: 0%
-                        blue: 100%
-                        flash_length: 100ms
-
-              - if:
-                  condition:
                     lambda: "return id(cloud_do_update_requested);"
                   then:
                     - lambda: "id(cloud_do_update_requested) = false;"

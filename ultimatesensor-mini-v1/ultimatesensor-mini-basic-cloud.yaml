@@ -16,6 +16,7 @@ substitutions:
 
 packages:
   common: !include ultimatesensor-mini-common.yaml
+  calibration: !include co2.yaml
   cloud: !include cloud.yaml
   cloud_lighting: !include cloud-lighting.yaml
 

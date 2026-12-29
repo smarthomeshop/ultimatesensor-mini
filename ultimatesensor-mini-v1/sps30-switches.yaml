@@ -1,0 +1,14 @@
+# Template switches publish their new state after the turn_on/off actions.
+# Only stable Complete builds use these callbacks.
+switch:
+  - id: !extend pm_sensor_switch
+    turn_on_action: !remove
+    turn_off_action: !remove
+    on_state:
+      - script.execute: sps30_apply_operating_mode
+
+  - id: !extend sps30_quiet_hours_enabled
+    turn_on_action: !remove
+    turn_off_action: !remove
+    on_state:
+      - script.execute: sps30_evaluate_quiet_hours

@@ -4,9 +4,11 @@
 # https://github.com/HA-TB303/ultimatesensor_mini
 
 substitutions:
+  # The beta wrappers inherit the original driver and calibration action.
+  mini_co2_button: co2-legacy-button.yaml
   project_name: "smarthomeshop.ultimatesensor_mini"
   project_main_version: "3"
-  project_version: "3.15"
+  project_version: "3.17"
   log_level: "INFO"
   wifi_fast_connect: "true"
   basic_manifest_url: ${update_manifest_url}
@@ -358,8 +360,10 @@ sensor:
 
   - platform: sgp4x
     voc_index:
+      id: voc_index
       name: "VOC Index"
     nox_index:
+      id: nox_index
       name: "NOx Index"
     compensation:
       humidity_source: scd41_humidity
@@ -459,14 +463,7 @@ button:
     name: "Factory Reset"
     entity_category: config
 
-  - platform: template
-    name: "CO2 Manual Calibration"
-    entity_category: config
-    on_press:
-      then:
-        - scd4x.perform_forced_calibration:
-            value: 420
-            id: my_scd41
+  - !include ${mini_co2_button}
 
 text_sensor:
   - platform: version
