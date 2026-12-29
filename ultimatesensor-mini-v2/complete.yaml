@@ -237,7 +237,7 @@ switch:
     icon: "mdi:air-filter"
     restore_mode: RESTORE_DEFAULT_ON
     optimistic: true
-    # on_state runs after the new state is published, so the script sees it.
+    # Read the newly published optimistic switch state.
     on_state:
       - script.execute: sps30_apply_operating_mode
 
@@ -248,7 +248,7 @@ switch:
     entity_category: config
     restore_mode: RESTORE_DEFAULT_OFF
     optimistic: true
-    # on_state runs after the new state is published, so the script sees it.
+    # Read the newly published optimistic switch state.
     on_state:
       - script.execute: sps30_evaluate_quiet_hours
 

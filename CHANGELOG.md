@@ -7,12 +7,20 @@ This changelog starts on 2026-04-21. Earlier firmware versions existed before th
 ## [Unreleased]
 
 - Add customer-facing firmware notes here before merging a PR.
-- Added three CO2 settings in Home Assistant: `CO2 Automatic Self-Calibration`
-  (on by default, as before), `CO2 ASC Target` (400 ppm by default) and
-  `CO2 Calibration Reference`, the value `CO2 Manual Calibration` now calibrates
-  to (420 ppm by default, as before). The settings survive firmware updates;
-  changing the first two restarts the sensor to apply them. Requires ESPHome 2026.12.0 or newer.
-- The `PM Sensor` and `SPS30 Quiet Hours` switches now take effect as soon as they are switched.
+- Mini V1 and V2 now remember three Home Assistant settings. CO2 Automatic Self-Calibration defaults to on, CO2 ASC Target to 400 ppm and CO2 Calibration Reference to 420 ppm.
+- Changing automatic calibration briefly pauses CO2 measurement. The device stays online and reports whether the sensor confirmed the setting.
+- The manual calibration button requires more than three minutes of stable readings between 400 and 5,000 ppm. Check the reference concentration before pressing it. If the sensor loses communication, the device reports the uncertain result and restores the sensor settings without repeating calibration.
+- On Complete models, PM Sensor and SPS30 Quiet Hours now use the new switch position immediately.
+
+## [UltimateSensor Mini V1 3.16] - 2026-12-28
+
+- Fix the blue flash on every successful sync in the Basic and Complete WiFi Cloud profiles. Syncing now leaves Front Light in its current state and avoids unnecessary light events in Home Assistant.
+
+## [UltimateSensor Mini V2 1.21] - 2026-12-28
+
+- Keep manually selected light settings during the six-hour cloud refresh when the lighting configuration has not changed.
+- Preserve the CO2 alert cooldown when unrelated settings change. A higher alert level still triggers an immediate warning.
+
 
 ## [UltimateSensor Mini Beta V1 2.42-beta.112] - 2026-10-31
 

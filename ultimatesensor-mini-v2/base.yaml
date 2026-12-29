@@ -4,13 +4,16 @@
 substitutions:
   # Production V2 releases cover the complete WiFi/Ethernet matrix and keep
   # the two radar buses isolated.
-  ultimatesensor_mini_software_version: "1.20"
+  ultimatesensor_mini_software_version: "1.21"
   log_level: "INFO"
   logger_baud_rate: "0"
   # Self-heating compensation, subtracted inside the SCD41 itself (the sensor
   # also re-compensates humidity for this internally). Per-device fine-tuning
   # is done with the "Temperature Offset" / "Humidity Offset" numbers in HA.
   scd41_temperature_offset: "10.2"
+
+packages:
+  calibration: !include ../common/mini-co2.yaml
 
 esphome:
   name: ${device_name}
@@ -19,35 +22,6 @@ esphome:
   project:
     name: "smarthomeshop.ultimatesensor_mini_v2"
     version: ${ultimatesensor_mini_software_version}
-  min_version: 2026.12.0
-  on_boot:
-    # Hand the SCD41 its calibration settings from Home Assistant. The switch
-    # and numbers have restored their values by now (setup priority 800), and
-    # the scd4x component sends its settings about 1.5 s after its own setup.
-    - priority: 700
-      then:
-        - lambda: |-
-            id(co2_asc_applied) = id(co2_asc_switch).state;
-            id(co2_asc_target_applied) = (int) id(co2_asc_target).state;
-            id(scd41)->set_automatic_self_calibration(id(co2_asc_applied));
-            id(scd41)->set_automatic_self_calibration_target(id(co2_asc_target_applied));
-            id(co2_settings_applied) = true;
-
-globals:
-  # The CO2 calibration settings the SCD41 received at boot. The sensor only
-  # takes them at boot, so changing one in Home Assistant restarts the device.
-  - id: co2_settings_applied
-    type: bool
-    restore_value: no
-    initial_value: "false"
-  - id: co2_asc_applied
-    type: bool
-    restore_value: no
-    initial_value: "true"
-  - id: co2_asc_target_applied
-    type: int
-    restore_value: no
-    initial_value: "400"
 
 esp32:
   board: esp32-c6-devkitc-1
@@ -133,7 +107,7 @@ sensor:
     entity_category: diagnostic
     update_interval: 60s
 
-  - platform: scd4x
+  - platform: mini_scd41
     id: scd41
     co2:
       id: scd41_co2
@@ -160,7 +134,6 @@ sensor:
       filters:
         - lambda: return x + id(scd41_humidity_correction).state;
     measurement_mode: low_power_periodic
-    automatic_self_calibration: true
     update_interval: 30s
     temperature_offset: ${scd41_temperature_offset}
 
@@ -268,46 +241,6 @@ binary_sensor:
 
 number:
   - platform: template
-    id: co2_calibration_reference
-    name: "CO2 Calibration Reference"
-    icon: mdi:molecule-co2
-    entity_category: config
-    unit_of_measurement: "ppm"
-    min_value: 400
-    max_value: 2000
-    step: 1
-    initial_value: 420
-    restore_value: true
-    optimistic: true
-    update_interval: never
-    mode: box
-
-  - platform: template
-    id: co2_asc_target
-    name: "CO2 ASC Target"
-    icon: mdi:molecule-co2
-    entity_category: config
-    unit_of_measurement: "ppm"
-    min_value: 400
-    max_value: 600
-    step: 1
-    initial_value: 400
-    restore_value: true
-    optimistic: true
-    update_interval: never
-    mode: box
-    on_value:
-      then:
-        - if:
-            condition:
-              lambda: return id(co2_settings_applied) && (int) x != id(co2_asc_target_applied);
-            then:
-              - logger.log: "CO2 ASC target changed, restarting to apply it"
-              # Let Home Assistant see the new state before the restart.
-              - delay: 1s
-              - lambda: App.safe_reboot();
-
-  - platform: template
     name: "Temperature Offset"
     id: scd41_temperature_correction
     entity_category: config
@@ -363,24 +296,6 @@ number:
       entity_category: config
 
 switch:
-  - platform: template
-    id: co2_asc_switch
-    name: "CO2 Automatic Self-Calibration"
-    icon: mdi:molecule-co2
-    entity_category: config
-    optimistic: true
-    restore_mode: RESTORE_DEFAULT_ON
-    on_state:
-      then:
-        - if:
-            condition:
-              lambda: return id(co2_settings_applied) && x != id(co2_asc_applied);
-            then:
-              - logger.log: "CO2 self-calibration changed, restarting to apply it"
-              # Let Home Assistant see the new state before the restart.
-              - delay: 1s
-              - lambda: App.safe_reboot();
-
   - platform: ld2412
     ld2412_id: ld2412_radar
     engineering_mode:
@@ -428,10 +343,7 @@ button:
     disabled_by_default: true
     on_press:
       then:
-        - scd4x.perform_forced_calibration:
-            id: scd41
-            # Set the reference with the "CO2 Calibration Reference" number.
-            value: !lambda 'return (uint16_t) id(co2_calibration_reference).state;'
+        - lambda: id(scd41).request_calibration();
 
   - platform: ld2412
     ld2412_id: ld2412_radar
