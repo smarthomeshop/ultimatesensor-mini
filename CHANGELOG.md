@@ -7,6 +7,10 @@ This changelog starts on 2026-04-21. Earlier firmware versions existed before th
 ## [Unreleased]
 
 - Add customer-facing firmware notes here before merging a PR.
+- Mini V1 and V2 now remember three Home Assistant settings. CO2 Automatic Self-Calibration defaults to on, CO2 ASC Target to 400 ppm and CO2 Calibration Reference to 420 ppm.
+- Changing automatic calibration briefly pauses CO2 measurement. The device stays online and reports whether the sensor confirmed the setting.
+- The manual calibration button requires more than three minutes of stable readings between 400 and 5,000 ppm. Check the reference concentration before pressing it. If the sensor loses communication, the device reports the uncertain result and restores the sensor settings without repeating calibration.
+- On Complete models, PM Sensor and SPS30 Quiet Hours now use the new switch position immediately.
 
 ## [UltimateSensor Mini V1 3.16] - 2026-12-28
 

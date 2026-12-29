@@ -1,0 +1,9 @@
+# Compatibility wrapper only. The original beta uses the stock SCD4x action.
+platform: template
+name: "CO2 Manual Calibration"
+entity_category: config
+on_press:
+  then:
+    - scd4x.perform_forced_calibration:
+        value: 420
+        id: my_scd41

@@ -1,0 +1,58 @@
+# Stable Mini firmware only. The driver owns the entire SCD41 I²C transaction.
+external_components:
+  - source:
+      type: local
+      path: ../components
+    components: [mini_scd41]
+
+switch:
+  - platform: template
+    id: co2_asc_switch
+    name: "CO2 Automatic Self-Calibration"
+    icon: mdi:molecule-co2
+    entity_category: config
+    restore_mode: RESTORE_DEFAULT_ON
+    optimistic: true
+
+number:
+  - platform: template
+    id: co2_asc_target
+    name: "CO2 ASC Target"
+    icon: mdi:molecule-co2
+    entity_category: config
+    unit_of_measurement: ppm
+    min_value: 400
+    max_value: 600
+    step: 1
+    initial_value: 400
+    restore_value: true
+    optimistic: true
+    update_interval: never
+    mode: box
+
+  - platform: template
+    id: co2_calibration_reference
+    name: "CO2 Calibration Reference"
+    icon: mdi:molecule-co2
+    entity_category: config
+    unit_of_measurement: ppm
+    min_value: 400
+    max_value: 2000
+    step: 1
+    initial_value: 420
+    restore_value: true
+    optimistic: true
+    update_interval: never
+    mode: box
+
+text_sensor:
+  - platform: template
+    id: co2_asc_status
+    name: "CO2 ASC Status"
+    entity_category: diagnostic
+    update_interval: never
+  - platform: template
+    id: co2_calibration_status
+    name: "CO2 Calibration Status"
+    entity_category: diagnostic
+    update_interval: never

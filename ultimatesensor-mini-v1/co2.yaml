@@ -1,0 +1,11 @@
+# Stable builds opt in explicitly so legacy beta wrappers keep the stock driver.
+substitutions:
+  mini_co2_button: co2-button.yaml
+
+packages:
+  controls: !include ../common/mini-co2.yaml
+
+sensor:
+  - id: !extend my_scd41
+    platform: mini_scd41
+    automatic_self_calibration: !remove

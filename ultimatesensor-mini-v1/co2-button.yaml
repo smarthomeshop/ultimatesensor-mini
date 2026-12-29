@@ -1,0 +1,6 @@
+platform: template
+id: co2_calibration_button
+name: "CO2 Manual Calibration"
+entity_category: config
+on_press:
+  - lambda: id(my_scd41).request_calibration();

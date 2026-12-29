@@ -18,7 +18,9 @@ substitutions:
 
 packages:
   common: !include ultimatesensor-mini-common.yaml
+  calibration: !include co2.yaml
   sps30: !include sps30.yaml
+  pm_switches: !include sps30-switches.yaml
 
 dashboard_import:
   package_import_url: github://smarthomeshop/ultimatesensor-mini/ultimatesensor-mini-v1/ultimatesensor-mini-complete.yaml@main
