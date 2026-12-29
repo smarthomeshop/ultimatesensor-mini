@@ -2,7 +2,7 @@
   "chipFamily": "ESP32-C6",
   "ota": {
     "path": "ultimatesensor-mini-v2-esp32c6.ota.bin",
-    "md5": "31dd1f4b4fe3fce08d84fa7b1878107a"
+    "md5": "df044f2efe63d3ccd951d755c2b1b0fc"
   },
   "parts": [
     {

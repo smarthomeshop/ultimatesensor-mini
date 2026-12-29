@@ -1,6 +1,6 @@
 {
   "name": "UltimateSensor Mini Basic Cloud",
-  "version": "3.17",
+  "version": "3.18",
   "home_assistant_domain": "esphome",
   "new_install_skip_erase": false,
   "builds": [
@@ -8,7 +8,7 @@
       "chipFamily": "ESP32-S3",
       "ota": {
         "path": "ultimatesensor-mini-basic-cloud/ultimatesensor-mini-esp32s3.ota.bin",
-        "md5": "1fccd58985b9e5b2b6a18d84fbcb3bb6"
+        "md5": "398d348e73a0f92eefd50b1c842e2f0c"
       },
       "parts": [
         {
