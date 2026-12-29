@@ -1,6 +1,6 @@
 {
   "name": "UltimateSensor Mini Complete",
-  "version": "3.16",
+  "version": "3.17",
   "home_assistant_domain": "esphome",
   "new_install_skip_erase": false,
   "builds": [
@@ -8,7 +8,7 @@
       "chipFamily": "ESP32-S3",
       "ota": {
         "path": "ultimatesensor-mini-complete/ultimatesensor-mini-esp32s3.ota.bin",
-        "md5": "b0ee6c7fedece388e6dc458b89df0733"
+        "md5": "a94a2b21de2036b8002ab578d36f5da9"
       },
       "parts": [
         {
