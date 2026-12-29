@@ -148,13 +148,13 @@ sensor:
 
   - platform: sgp4x
     id: sgp41
-    voc:
+    voc_index:
       id: voc_index
       name: "VOC Index"
       web_server:
         sorting_group_id: sorting_group_air_quality
         sorting_weight: 4
-    nox:
+    nox_index:
       id: nox_index
       name: "NOx Index"
       web_server:

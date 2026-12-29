@@ -6,7 +6,7 @@ This changelog starts on 2026-04-21. Earlier firmware versions existed before th
 
 ## [Unreleased]
 
-- Add customer-facing firmware notes here before merging a PR.
+- Mini V1 and V2 now use the updated ESPHome settings for VOC and NOx while keeping your existing sensor names and IDs.
 
 ## [UltimateSensor Mini V1 3.17] - 2026-12-29
 
